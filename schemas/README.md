@@ -36,6 +36,7 @@ schemas share the tree with the audit artifacts below.
 | `audit/verification-policy/v1.0.0` | Out-of-band historical trust policy |
 | `audit/verification-report/v1.0.0` | Multi-dimensional offline verification result |
 | `audit/record/v1.0.0` | Legacy portable audit-record projection |
+| `audit/deployment-binding/v1.0.0` | Binding of an audit deployment's configuration to the protocol, produced by the party that provisions it and validated by the audit runtime |
 
 ## Versioning
 
