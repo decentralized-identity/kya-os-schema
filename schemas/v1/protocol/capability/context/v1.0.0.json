@@ -1,0 +1,8 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@protected": true,
+    "CapabilityAttestationCredential": "https://kya-os.org/ns/capability/v1#CapabilityAttestationCredential",
+    "capability": "https://kya-os.org/ns/capability/v1#capability"
+  }
+}
