@@ -39,9 +39,10 @@ const publishedFiles = jsonFiles(publishedDir);
 const diffs = [];
 
 // Index published schemas by $id. Files with no $id are NOT schemas under the
-// donation contract (e.g. the JSON-LD `@context` document) — skip them. Such
-// files are covered instead by the "delegation JSON-LD @context" suite in
-// test/published-schemas.test.ts, so skipping here leaves them validated.
+// donation contract (e.g. the JSON-LD `@context` documents), so skip them. Such
+// files are covered instead by the "delegation JSON-LD @context" and
+// "attestation JSON-LD @context" suites in test/published-schemas.test.ts, so
+// skipping here leaves them validated.
 const publishedById = new Map();
 for (const file of publishedFiles) {
   const id = schemaId(file);
