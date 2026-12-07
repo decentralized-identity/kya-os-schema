@@ -184,3 +184,34 @@ describe("delegation JSON-LD @context", () => {
     expect(raw).not.toMatch(/mcp[-_ ]?i\b/i);
   });
 });
+
+/**
+ * The JSON-LD `@context` document for KYC and KYB attestation credentials,
+ * `https://kya-os.org/ns/attestation/v1` (SPEC-ENTITY-CARD §4.1.2, §14.3). Like
+ * the delegation context it is not a JSON Schema, so the drift gate skips it
+ * and this suite holds it to the document §14.3 states: its terms are
+ * protected, so a context listed after it cannot give one another meaning, and
+ * each maps to one IRI under the context's URL.
+ */
+describe("attestation JSON-LD @context", () => {
+  const CONTEXT_FILE = "attestation/context/v1.0.0.json";
+  const NAMESPACE = "https://kya-os.org/ns/attestation/v1";
+
+  it("is the document SPEC-ENTITY-CARD §14.3 states, term for term", () => {
+    expect(loadSchema(CONTEXT_FILE)).toEqual({
+      "@context": {
+        "@version": 1.1,
+        "@protected": true,
+        KYCCredential: `${NAMESPACE}#KYCCredential`,
+        KYBCredential: `${NAMESPACE}#KYBCredential`,
+        verificationLevel: `${NAMESPACE}#verificationLevel`,
+        provider: `${NAMESPACE}#provider`,
+      },
+    });
+  });
+
+  it("carries no retired protocol naming", () => {
+    const raw = readFileSync(join(schemasDir, CONTEXT_FILE), "utf8");
+    expect(raw).not.toMatch(/mcp[-_ ]?i\b/i);
+  });
+});
