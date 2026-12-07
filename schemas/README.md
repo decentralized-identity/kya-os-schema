@@ -36,13 +36,18 @@ schemas share the tree with the audit artifacts below.
 | `audit/verification-policy/v1.0.0` | Out-of-band historical trust policy |
 | `audit/verification-report/v1.0.0` | Multi-dimensional offline verification result |
 | `audit/record/v1.0.0` | Legacy portable audit-record projection |
-| `audit/deployment-binding/v1.0.0` | Binding of an audit deployment's configuration to the protocol, produced by the party that provisions it and validated by the audit runtime |
 
 ## Versioning
 
 A released document at a published `$id` is immutable. A new change that alters
 a document's meaning must use a new version path; the prior version remains
 served at its existing `$id`.
+
+One document was withdrawn: `audit/deployment-binding/v1.0.0`, published and
+withdrawn on 7 December 2026. It configured one deployment path between a
+provisioner and its runtime, which no open specification defines, rather than
+a message between independent parties, so it does not belong in this registry.
+Its `$id` is not reused.
 
 ## Generation
 
