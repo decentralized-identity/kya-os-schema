@@ -189,7 +189,7 @@ describe("donated audit schema publication", () => {
     ).toBe(false);
   });
 
-  it("publishes the Checkpoint <-> Cloudflare Workers runtime deployment binding contract", () => {
+  it("publishes the deployment binding an audit runtime validates", () => {
     const validate = catalogValidator().getSchema(auditId("deployment-binding"));
     const binding = {
       schema: auditId("deployment-binding"),
