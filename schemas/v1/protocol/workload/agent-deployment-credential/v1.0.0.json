@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.kya-os.org/v1/protocol/workload/agent-deployment-credential/v1.0.0",
+  "title": "KYA-OS Agent Deployment Credential",
+  "description": "A W3C Verifiable Credential 2.0 by which the party accountable for an agent states the workload the agent runs as. One Data Integrity proof covers the issuer, the agent's DID and the workload's SPIFFE ID, so each resolves to the other two from the credential alone. A member this schema does not name is allowed, and a verifier reads none.",
+  "type": "object",
+  "required": ["@context", "id", "type", "issuer", "validFrom", "credentialSubject", "proof"],
+  "properties": {
+    "@context": {
+      "description": "The Verifiable Credentials 2.0 context, then the KYA-OS workload context, and no other.",
+      "type": "array",
+      "prefixItems": [
+        { "const": "https://www.w3.org/ns/credentials/v2" },
+        { "const": "https://kya-os.org/ns/workload/v1" }
+      ],
+      "items": false,
+      "minItems": 2
+    },
+    "id": {
+      "description": "The credential's identifier, such as a urn:uuid.",
+      "type": "string",
+      "minLength": 1
+    },
+    "type": {
+      "description": "VerifiableCredential, then AgentDeploymentCredential, and no other.",
+      "type": "array",
+      "prefixItems": [{ "const": "VerifiableCredential" }, { "const": "AgentDeploymentCredential" }],
+      "items": false,
+      "minItems": 2
+    },
+    "issuer": {
+      "description": "The DID of the party that signs: the entity accountable for the agent, or a deployment issuer a relying party names for the workload's trust domain.",
+      "$ref": "#/$defs/did"
+    },
+    "validFrom": {
+      "description": "When the deployment starts.",
+      "$ref": "#/$defs/instant"
+    },
+    "validUntil": {
+      "description": "When the deployment ends, where it has an end.",
+      "$ref": "#/$defs/instant"
+    },
+    "credentialSubject": {
+      "type": "object",
+      "required": ["id", "workload"],
+      "properties": {
+        "id": {
+          "description": "The agent's DID.",
+          "$ref": "#/$defs/did"
+        },
+        "workload": {
+          "description": "The workload the agent runs as.",
+          "type": "object",
+          "required": ["spiffeId"],
+          "properties": {
+            "spiffeId": { "$ref": "#/$defs/workloadId" }
+          }
+        },
+        "registration": {
+          "description": "The agent's own lifecycle: the status entries of its registration. Every deployment of one agent names the same entries, so one status stops the agent wherever it runs.",
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 8,
+              "items": { "$ref": "#/$defs/statusEntry" }
+            }
+          }
+        }
+      }
+    },
+    "credentialStatus": {
+      "description": "The deployment's lifecycle: one entry for each purpose its issuer may exercise. Suspension stops this agent on this workload and is reversible; revocation ends the pairing.",
+      "type": "array",
+      "maxItems": 8,
+      "items": { "$ref": "#/$defs/statusEntry" }
+    },
+    "proof": {
+      "description": "A Data Integrity proof of the eddsa-jcs-2022 cryptosuite, made with an assertion method of the issuer.",
+      "type": "object",
+      "required": ["type", "cryptosuite", "created", "verificationMethod", "proofPurpose", "proofValue"],
+      "properties": {
+        "type": { "const": "DataIntegrityProof" },
+        "cryptosuite": { "const": "eddsa-jcs-2022" },
+        "created": { "$ref": "#/$defs/instant" },
+        "verificationMethod": { "type": "string", "minLength": 1 },
+        "proofPurpose": { "type": "string", "minLength": 1 },
+        "proofValue": { "type": "string", "minLength": 1 }
+      }
+    }
+  },
+  "$defs": {
+    "did": {
+      "description": "A did:key, did:web or did:webvh DID.",
+      "type": "string",
+      "maxLength": 1048576,
+      "pattern": "^did:(?:key|web|webvh):(?:(?:[A-Za-z0-9._-]|%[0-9A-Fa-f]{2})*:)*(?:[A-Za-z0-9._-]|%[0-9A-Fa-f]{2})+$"
+    },
+    "instant": {
+      "description": "An RFC 3339 date-time with its zone given, as Z or as a numeric offset. A leap second is not one.",
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^[0-9]{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12][0-9]|3[01])[Tt](?:[01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\\.[0-9]+)?(?:[Zz]|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$"
+    },
+    "workloadId": {
+      "description": "The SPIFFE ID of a workload, in its one accepted spelling: a lowercase trust domain name, then a path of one segment or more, with nothing percent-encoded and no query or fragment. The identifier of a trust domain itself, which has no path, names no workload.",
+      "type": "string",
+      "maxLength": 2048,
+      "pattern": "^spiffe://[a-z0-9._-]{1,255}(?:/(?!\\.{1,2}(?:/|$))[A-Za-z0-9._-]+)+$"
+    },
+    "statusEntry": {
+      "description": "A W3C Bitstring Status List 1.0 entry, held to the purposes a deployment has. An entry of more than one bit gives a message for each status its bits can hold, 2 to the power of its statusSize. This schema states that count for an entry of one bit and the least count, four, for a larger one; a verifier checks the exact count.",
+      "type": "object",
+      "required": ["type", "statusPurpose", "statusListCredential", "statusListIndex"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "const": "BitstringStatusListEntry" },
+        "statusPurpose": { "enum": ["revocation", "suspension"] },
+        "statusListCredential": { "type": "string", "minLength": 1 },
+        "statusListIndex": {
+          "description": "The entry's index in the list, written in decimal digits alone.",
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "statusSize": { "type": "integer", "minimum": 1 },
+        "statusMessage": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["status", "message"],
+            "properties": {
+              "status": { "type": "string" },
+              "message": { "type": "string" }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": { "required": ["statusSize"], "properties": { "statusSize": { "minimum": 2 } } },
+          "then": { "required": ["statusMessage"], "properties": { "statusMessage": { "minItems": 4 } } },
+          "else": { "properties": { "statusMessage": { "minItems": 2, "maxItems": 2 } } }
+        }
+      ]
+    }
+  }
+}

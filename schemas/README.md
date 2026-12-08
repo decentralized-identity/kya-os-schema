@@ -37,6 +37,22 @@ schemas share the tree with the audit artifacts below.
 | `audit/verification-report/v1.0.0` | Multi-dimensional offline verification result |
 | `audit/record/v1.0.0` | Legacy portable audit-record projection |
 
+### Workload identity
+
+| Resource | Description |
+|---|---|
+| `workload/agent-deployment-credential/v1.0.0` | Credential that states the workload an agent runs as |
+| `workload/credential-form/v1.0.0` | Name of the form a workload presented its identity in |
+| `workload/context/v1.0.0` | JSON-LD context of the deployment credential's terms |
+
+A workload presents its identity in one of three forms.
+`x509-svid` is an X.509-SVID over mutual TLS, and `wit` is a WIMSE workload
+identity token with its proof token: each proves that the caller holds a key.
+`jwt-svid` is a JWT-SVID, a bearer credential that proves no key.
+The context is a JSON-LD document, not a JSON Schema, so it carries no `$id`
+and the catalog does not list it.
+Credentials name it as `https://kya-os.org/ns/workload/v1`.
+
 ## Versioning
 
 A released document at a published `$id` is immutable. A new change that alters
@@ -60,6 +76,11 @@ The signed external envelope and replay-bundle schemas are authored in this
 registry because the frozen v1.11.0 package exposes their runtime Zod contracts
 but does not ship corresponding JSON Schema files. Runtime parity tests prevent
 those publication schemas from silently changing acceptance shape.
+
+The workload identity documents are authored in this registry as well.
+The pinned package does not carry the module that reads them, so
+`workload-publication.test.ts` holds each schema to written cases of what that
+module takes and refuses.
 
 ## Validation (Node.js, Ajv)
 

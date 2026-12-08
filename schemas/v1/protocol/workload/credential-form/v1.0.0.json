@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schema.kya-os.org/v1/protocol/workload/credential-form/v1.0.0",
+  "title": "KYA-OS Workload Credential Form",
+  "description": "The name of the form a workload presented its identity in. A verifier states it with the identity it verified, so a reader can tell whether the workload proved that it holds a key.",
+  "oneOf": [
+    {
+      "const": "x509-svid",
+      "title": "X.509-SVID over mutual TLS",
+      "description": "The X.509-SVID of the mutual TLS connection the call arrived on. The handshake proves that the caller holds the certificate's key, which a confirmation names by the x5t#S256 of the leaf certificate (RFC 8705)."
+    },
+    {
+      "const": "wit",
+      "title": "Workload identity token with its proof",
+      "description": "A WIMSE workload identity token (WIT) with a workload proof token (WPT) bound to the request. The WPT proves that the caller holds the WIT's key, which a confirmation names by its jkt (RFC 7638). A WIT with no WPT is not this form, and is no form."
+    },
+    {
+      "const": "jwt-svid",
+      "title": "JWT-SVID",
+      "description": "A JWT-SVID that names the verifier as its audience. It is a bearer credential: it proves that the caller holds the token, and no key."
+    }
+  ]
+}
