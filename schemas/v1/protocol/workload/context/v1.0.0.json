@@ -1,0 +1,11 @@
+{
+  "@context": {
+    "@version": 1.1,
+    "@protected": true,
+    "AgentDeploymentCredential": "https://kya-os.org/ns/workload/v1#AgentDeploymentCredential",
+    "workload": "https://kya-os.org/ns/workload/v1#workload",
+    "spiffeId": "https://kya-os.org/ns/workload/v1#spiffeId",
+    "registration": "https://kya-os.org/ns/workload/v1#registration",
+    "status": "https://kya-os.org/ns/workload/v1#status"
+  }
+}

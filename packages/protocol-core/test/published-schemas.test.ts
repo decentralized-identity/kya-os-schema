@@ -90,6 +90,16 @@ const EXPECTED = [
     id: "https://schema.kya-os.org/v1/protocol/authorization/needs-authorization/v1.0.0",
     title: "KYA-OS Needs-Authorization Error",
   },
+  {
+    file: "workload/agent-deployment-credential/v1.0.0.json",
+    id: "https://schema.kya-os.org/v1/protocol/workload/agent-deployment-credential/v1.0.0",
+    title: "KYA-OS Agent Deployment Credential",
+  },
+  {
+    file: "workload/credential-form/v1.0.0.json",
+    id: "https://schema.kya-os.org/v1/protocol/workload/credential-form/v1.0.0",
+    title: "KYA-OS Workload Credential Form",
+  },
 ];
 
 function loadSchema(rel: string): Record<string, unknown> {
@@ -238,6 +248,64 @@ describe("capability JSON-LD @context", () => {
         capability: `${NAMESPACE}#capability`,
       },
     });
+  });
+
+  it("carries no retired protocol naming", () => {
+    const raw = readFileSync(join(schemasDir, CONTEXT_FILE), "utf8");
+    expect(raw).not.toMatch(/mcp[-_ ]?i\b/i);
+  });
+});
+
+/**
+ * The JSON-LD `@context` document for agent deployment credentials,
+ * `https://kya-os.org/ns/workload/v1`. Like the other contexts it is not a JSON
+ * Schema, so the drift gate skips it and this suite holds it: its terms are
+ * protected, each maps to one IRI under the context's URL, and they are the
+ * terms the credential's schema names beyond the Verifiable Credentials 2.0
+ * vocabulary, which gives `credentialStatus` and the members of a status entry.
+ */
+describe("workload JSON-LD @context", () => {
+  const CONTEXT_FILE = "workload/context/v1.0.0.json";
+  const CREDENTIAL_FILE = "workload/agent-deployment-credential/v1.0.0.json";
+  const NAMESPACE = "https://kya-os.org/ns/workload/v1";
+
+  it("states the terms of an agent deployment credential, term for term", () => {
+    expect(loadSchema(CONTEXT_FILE)).toEqual({
+      "@context": {
+        "@version": 1.1,
+        "@protected": true,
+        AgentDeploymentCredential: `${NAMESPACE}#AgentDeploymentCredential`,
+        workload: `${NAMESPACE}#workload`,
+        spiffeId: `${NAMESPACE}#spiffeId`,
+        registration: `${NAMESPACE}#registration`,
+        status: `${NAMESPACE}#status`,
+      },
+    });
+  });
+
+  it("is the context the credential's schema names, with a term for each member the schema adds", () => {
+    const schema = loadSchema(CREDENTIAL_FILE) as {
+      properties: {
+        "@context": { prefixItems: Array<{ const: string }> };
+        type: { prefixItems: Array<{ const: string }> };
+        credentialSubject: {
+          properties: Record<string, { properties?: Record<string, unknown> }>;
+        };
+      };
+    };
+    const { "@context": contexts, type, credentialSubject } = schema.properties;
+    expect(contexts.prefixItems[1]?.const).toBe(NAMESPACE);
+
+    const { id: _id, ...added } = credentialSubject.properties;
+    const named = [
+      type.prefixItems[1]?.const,
+      ...Object.keys(added),
+      ...Object.values(added).flatMap((member) => Object.keys(member.properties ?? {})),
+    ];
+    const { "@version": _version, "@protected": _protected, ...terms } = (
+      loadSchema(CONTEXT_FILE) as { "@context": Record<string, unknown> }
+    )["@context"];
+    expect(Object.keys(terms).sort()).toEqual([...named].sort());
   });
 
   it("carries no retired protocol naming", () => {
