@@ -1,18 +1,27 @@
 import { describe, expect, it } from "vitest";
+import { generateKeyPairSync } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
+import { ed25519SignerFromJwk, type Ed25519PrivateJwk } from "@kya-os/mcp/card";
+import {
+  AgentDeploymentCredentialSchema,
+  CREDENTIALS_CONTEXT,
+  WORKLOAD_CONTEXT,
+  issueAgentDeployment,
+  type StatusEntry,
+} from "@kya-os/mcp/spiffe";
+import { WORKLOAD_CREDENTIAL_FORMS } from "@kya-os/mcp/wimse";
 
 /**
- * The workload schemas are authored in this registry: the pinned `@kya-os/mcp`
- * ships no JSON Schema for them, and does not yet carry the module that reads
- * them. So this suite holds each schema to what that module takes and refuses,
- * case by case, with a credential it issued. Once the pin reaches a release
- * with `@kya-os/mcp/spiffe`, a parity test against its
- * `AgentDeploymentCredentialSchema` and `WORKLOAD_CREDENTIAL_FORMS` takes the
- * place of the cases written out here.
+ * The workload schemas are authored in this registry because `@kya-os/mcp`
+ * validates them through Zod (`AgentDeploymentCredentialSchema`) and a closed
+ * list (`WORKLOAD_CREDENTIAL_FORMS`) rather than shipping JSON Schema files.
+ * This suite verifies runtime parity between the published JSON Schemas and
+ * `@kya-os/mcp/spiffe` + `@kya-os/mcp/wimse` on every accepted and refused case,
+ * including a credential minted live by `issueAgentDeployment`.
  */
 const here = dirname(fileURLToPath(import.meta.url));
 const schemasDir = join(here, "..", "..", "..", "schemas", "v1", "protocol");
@@ -98,8 +107,38 @@ const entry = (over: Json = {}): Json => ({
 describe("agent deployment credential schema", () => {
   const validate = validatorOf("workload/agent-deployment-credential/v1.0.0.json");
 
-  it("takes a credential as it is issued", () => {
+  it("takes a credential as it is issued, and matches AgentDeploymentCredentialSchema", () => {
     expect(validate(ISSUED), JSON.stringify(validate.errors)).toBe(true);
+    expect(AgentDeploymentCredentialSchema.safeParse(ISSUED).success).toBe(true);
+  });
+
+  it("takes a credential minted live by issueAgentDeployment, with the published contexts", async () => {
+    const { privateKey } = generateKeyPairSync("ed25519");
+    const signer = await ed25519SignerFromJwk({
+      did: "did:web:acme.example",
+      kid: "did:web:acme.example#key-1",
+      privateJwk: privateKey.export({ format: "jwk" }) as Ed25519PrivateJwk,
+    });
+    const minted = await issueAgentDeployment(
+      {
+        agent: "did:web:agents.example:planner",
+        workload: "spiffe://prod.example/ns/agents/sa/planner",
+        validFrom: Date.parse("2026-12-08T09:00:00.000Z"),
+        validUntil: Date.parse("2027-03-08T09:00:00.000Z"),
+        registration: [
+          entry({
+            statusPurpose: "suspension",
+            statusListCredential: "https://acme.example/status/agents",
+            statusListIndex: "4",
+          }) as StatusEntry,
+        ],
+        status: [entry() as StatusEntry],
+      },
+      signer,
+    );
+    expect(minted["@context"]).toEqual([CREDENTIALS_CONTEXT, WORKLOAD_CONTEXT]);
+    expect(validate(minted), JSON.stringify(validate.errors)).toBe(true);
+    expect(AgentDeploymentCredentialSchema.safeParse(minted).success).toBe(true);
   });
 
   it.each<[string, (credential: Json) => void]>([
@@ -121,9 +160,10 @@ describe("agent deployment credential schema", () => {
       statusMessage: ["0x0", "0x1", "0x2", "0x3"].map((status) => ({ status, message: status })),
     })])],
     ["a did:key agent", (c) => (c.credentialSubject.id = "did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK")],
-  ])("takes %s, as the library does", (_name, change) => {
+  ])("takes %s, matching AgentDeploymentCredentialSchema", (_name, change) => {
     const credential = changed(change);
     expect(validate(credential), JSON.stringify(validate.errors)).toBe(true);
+    expect(AgentDeploymentCredentialSchema.safeParse(credential).success).toBe(true);
   });
 
   it.each<[string, (credential: Json) => void]>([
@@ -153,8 +193,10 @@ describe("agent deployment credential schema", () => {
     ["nine status entries", (c) => (c.credentialStatus = Array.from({ length: 9 }, () => entry()))],
     ["a registration with no status entry", (c) => (c.credentialSubject.registration = { status: [] })],
     ["a proof of another cryptosuite", (c) => (c.proof.cryptosuite = "ecdsa-jcs-2019")],
-  ])("refuses %s, as the library does", (_name, change) => {
-    expect(validate(changed(change))).toBe(false);
+  ])("refuses %s, matching AgentDeploymentCredentialSchema", (_name, change) => {
+    const credential = changed(change);
+    expect(validate(credential)).toBe(false);
+    expect(AgentDeploymentCredentialSchema.safeParse(credential).success).toBe(false);
   });
 
   // The count is 2 to the power of statusSize, which no JSON Schema keyword
@@ -165,21 +207,23 @@ describe("agent deployment credential schema", () => {
     const short = changed((c) => (c.credentialStatus = [entry({ statusSize: 2, statusMessage: four.slice(1) })]));
     const uncounted = changed((c) => (c.credentialStatus = [entry({ statusSize: 3, statusMessage: four })]));
     expect(validate(short)).toBe(false);
+    expect(AgentDeploymentCredentialSchema.safeParse(short).success).toBe(false);
     expect(validate(uncounted)).toBe(true);
+    expect(AgentDeploymentCredentialSchema.safeParse(uncounted).success).toBe(false);
   });
 });
 
 describe("workload credential form schema", () => {
   const validate = validatorOf("workload/credential-form/v1.0.0.json");
 
-  it("names the forms a workload presents its identity in, and no other", () => {
+  it("names the exact forms exported by WORKLOAD_CREDENTIAL_FORMS, and no other", () => {
     const schema = JSON.parse(
       readFileSync(join(schemasDir, "workload/credential-form/v1.0.0.json"), "utf8"),
     ) as { oneOf: Array<{ const: string }> };
-    expect(schema.oneOf.map((form) => form.const)).toEqual(["x509-svid", "wit", "jwt-svid"]);
+    expect(schema.oneOf.map((form) => form.const)).toEqual([...WORKLOAD_CREDENTIAL_FORMS]);
   });
 
-  it.each(["x509-svid", "wit", "jwt-svid"])("takes %s", (form) => {
+  it.each([...WORKLOAD_CREDENTIAL_FORMS])("takes %s", (form) => {
     expect(validate(form), JSON.stringify(validate.errors)).toBe(true);
   });
 

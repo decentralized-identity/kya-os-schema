@@ -9,6 +9,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- **Donation pin `@kya-os/mcp` 1.24.0 → 1.29.0.** `schema.kya-os.org` now
+  serves the schemas shipped through `@kya-os/mcp` 1.29.0:
+  - `identity/card/v1.3.0` is new: accepts `did:webvh` alongside `did:web`,
+    defines attestations as `{ type, vc }`, adds `KYCCredential` (NIST SP
+    800-63-4 IAL1 to IAL3) and `KYBCredential`, and keeps `v1.1.0` and
+    `v1.2.0` unchanged.
+  - `proof/detached/v1.4.0` is new: adds `requestProofDigest` response-proof
+    binding and accepts `did:webvh` signers while keeping prior versions
+    unchanged.
+  - Audited compatible in-place widenings recorded in
+    `packages/protocol-core/in-place-transitions.json` for
+    `handshake/request/v1.0.0`, `handshake/response/v1.0.0`, and
+    `well-known/v1.0.0` (upstream 1.28.0).
+  - `workload-publication.test.ts` now asserts direct runtime parity against
+    `@kya-os/mcp/spiffe` (`AgentDeploymentCredentialSchema`,
+    `issueAgentDeployment`) and `@kya-os/mcp/wimse`
+    (`WORKLOAD_CREDENTIAL_FORMS`).
 - **Donation pin `@kya-os/mcp` 1.14.0 → 1.16.2.** `schema.kya-os.org` now
   serves what the reference implementation ships:
   - `delegation/credential/v1.0.0`: `credentialStatus` accepts a
