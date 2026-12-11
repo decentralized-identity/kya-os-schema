@@ -78,9 +78,9 @@ but does not ship corresponding JSON Schema files. Runtime parity tests prevent
 those publication schemas from silently changing acceptance shape.
 
 The workload identity documents are authored in this registry as well.
-The pinned package does not carry the module that reads them, so
-`workload-publication.test.ts` holds each schema to written cases of what that
-module takes and refuses.
+`workload-publication.test.ts` holds each schema in runtime parity with
+`@kya-os/mcp/spiffe` (`AgentDeploymentCredentialSchema` and
+`issueAgentDeployment`) and `@kya-os/mcp/wimse` (`WORKLOAD_CREDENTIAL_FORMS`).
 
 ## Validation (Node.js, Ajv)
 

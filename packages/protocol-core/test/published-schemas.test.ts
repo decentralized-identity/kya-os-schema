@@ -51,6 +51,11 @@ const EXPECTED = [
     title: "KYA-OS Detached Proof",
   },
   {
+    file: "proof/detached/v1.4.0.json",
+    id: "https://schema.kya-os.org/v1/protocol/proof/detached/v1.4.0",
+    title: "KYA-OS Detached Proof",
+  },
+  {
     file: "identity/card/v1.1.0.json",
     id: "https://schema.kya-os.org/v1/protocol/identity/card/v1.1.0",
     title: "KYA-OS Entity Card",
@@ -58,6 +63,11 @@ const EXPECTED = [
   {
     file: "identity/card/v1.2.0.json",
     id: "https://schema.kya-os.org/v1/protocol/identity/card/v1.2.0",
+    title: "KYA-OS Entity Card",
+  },
+  {
+    file: "identity/card/v1.3.0.json",
+    id: "https://schema.kya-os.org/v1/protocol/identity/card/v1.3.0",
     title: "KYA-OS Entity Card",
   },
   {

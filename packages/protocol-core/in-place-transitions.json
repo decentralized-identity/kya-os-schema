@@ -35,6 +35,27 @@
       "to": "c572bc3409686dbfd1fcf71c536e9c7d6e7e45d340331f27fc952e3f73b34e2b",
       "upstream": "1.23.0",
       "reason": "Widening: the Card's `revocation` entry, which admits no other members, also accepts the optional Bitstring Status List v1.0 members `statusSize` (an integer of at least 1) and `statusMessage` (an array of objects, each with a string `status` and a string `message`)."
+    },
+    {
+      "path": "handshake/request/v1.0.0.json",
+      "from": "5efcc84bed67e334de04a3015b992edcf05dc10cca6cb2c80421d16eb9c74b55",
+      "to": "0c87a24a20077b0015717909d182bc76929c3153d87d7c5d4ba3e9e66e113d68",
+      "upstream": "1.28.0",
+      "reason": "Widening: `agentDid` accepts any DID method (`^did:[a-z0-9]+:.+$`), `clientProtocolVersion` accepts the three-part MAJOR.MINOR.PATCH form sent by 1.x clients, and descriptions align with SPEC.md sections 5 and 13."
+    },
+    {
+      "path": "handshake/response/v1.0.0.json",
+      "from": "a682b4f0de690c1c63e2070f43f9c7f4574ee3b5fe51d6c967fd1b96661e4f4d",
+      "to": "7720379d3234cc6366f2f4e2bdb833f570938d2edbeb9e947f98f4030b53f733",
+      "upstream": "1.28.0",
+      "reason": "Widening: `serverDid` accepts any DID method (`^did:[a-z0-9]+:.+$`), adds optional `success` (const true) and `serverKid` fields (SPEC.md section 5.3), and aligns descriptions with SPEC.md sections 5.3, 13 and 14."
+    },
+    {
+      "path": "well-known/v1.0.0.json",
+      "from": "6b1c04536f2b12464628f397954d26b275f082a4b1f23cbdfb82e8de581e7e33",
+      "to": "0306fbbbfab995f5f4718144c6624713ec61dd4094bb378a2ec1b9e686b8dd63",
+      "upstream": "1.28.0",
+      "reason": "Editorial: clarifies the `version` description to match SPEC.md section 13 (MAJOR.MINOR with 1.x three-part compatibility); no validation rules change."
     }
   ]
 }
