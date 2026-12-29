@@ -56,6 +56,13 @@
       "to": "0306fbbbfab995f5f4718144c6624713ec61dd4094bb378a2ec1b9e686b8dd63",
       "upstream": "1.28.0",
       "reason": "Editorial: clarifies the `version` description to match SPEC.md section 13 (MAJOR.MINOR with 1.x three-part compatibility); no validation rules change."
+    },
+    {
+      "path": "audit/event/v1.0.0.json",
+      "from": "caffed753161c77e95e56dad6536a47f01534d0afbe4181cfe5548d947b605d3",
+      "to": "8de1fab7d690f71ad794d56a5ff67abaaf517e60578a1afba296198371c5d412",
+      "upstream": "1.32.0",
+      "reason": "Widening: `authorization`, which admits no other members, also accepts the optional `attestations` (1 to 4 objects, each with a string `type`, an issuer DID `issuer`, and the optional strings `level` and `issued`): what a person showed for a tool that asks for a checked person."
     }
   ]
 }

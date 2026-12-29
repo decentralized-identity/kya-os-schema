@@ -15,8 +15,8 @@ importers:
   packages/protocol-core:
     devDependencies:
       '@kya-os/mcp':
-        specifier: 1.29.0
-        version: 1.29.0
+        specifier: 1.32.0
+        version: 1.32.0
       '@types/node':
         specifier: ^22.10.2
         version: 22.20.1
@@ -502,8 +502,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.9':
     resolution: {integrity: sha512-3Belt6tdc8bPgAtbcmdtNJlirVoTmEb5e2gC94PnkwEW9jI6CAHUeoG85tjWP5WquqfavoMtMwiG4P926ZKKuQ==}
 
-  '@kya-os/mcp@1.29.0':
-    resolution: {integrity: sha512-A2NWmKjbn6teQ/n8gWcdN4NTn9ExTepU6vHBBhriFqVry8LYY1OjVS+thcHe/13Q26+Z3UBU8JD+hGQrQTg4Gg==}
+  '@kya-os/mcp@1.32.0':
+    resolution: {integrity: sha512-BgcErAJe/thcUF5rgE/B4JVlz2E43ra7TSNj11meUvAjurDXyX3DtRZbFpVu0bV0o4Icu8wYcufs/gq69CAAfQ==}
     engines: {node: '>=20.0.0'}
     hasBin: true
     peerDependencies:
@@ -1400,7 +1400,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
-  '@kya-os/mcp@1.29.0':
+  '@kya-os/mcp@1.32.0':
     dependencies:
       jose: 6.2.12
       zod: 4.4.3
